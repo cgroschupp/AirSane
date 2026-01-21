@@ -4,6 +4,10 @@ project(airsaned)
 
 include(GNUInstallDirs)
 
+option(AIRSANED_INSTALL_LAUNCHD_PLIST
+       "Install launchd plist (NOT recommended for Homebrew; service is handled in the Formula)"
+       OFF)
+
 add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/version.cpp
            ${CMAKE_CURRENT_BINARY_DIR}/_version.cpp
@@ -117,13 +121,17 @@ target_link_libraries(
     ${LIBATOMIC}
 )
 
+if(AIRSANED_INSTALL_LAUNCHD_PLIST)
+  install(
+    FILES launchd/org.simulpiscator.airsaned.plist
+    DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/${PROJECT_NAME}/launchd
+  )
+endif()
+
 if(APPLE)
 
 install(TARGETS ${PROJECT_NAME}
     RUNTIME DESTINATION sbin
-)
-install(FILES launchd/org.simulpiscator.airsaned.plist
-    DESTINATION /Library/LaunchDaemons
 )
 
 install(CODE "
